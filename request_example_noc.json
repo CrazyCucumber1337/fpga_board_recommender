@@ -1,0 +1,7 @@
+{
+  "project_type": "noc",
+  "noc": {"topology": "torus", "nodes": 16, "routing": "xy", "flit_width": 32,
+          "buffer_depth": 8, "vcs": 2, "pe_le": 1500, "pe_mem_kbit": 36, "pe_mult18": 2},
+  "user_io": 8, "ext_ram_mb": 0,
+  "need": ["ethernet"], "want": ["adc", "video"], "vendor": null
+}
