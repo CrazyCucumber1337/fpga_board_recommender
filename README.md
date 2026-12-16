@@ -1,6 +1,6 @@
 # Рекомендательная система выбора отладочной платы ПЛИС (лаборатория САПР)
 
-Python 3.8+, только стандартная библиотека. БД - SQLite (`boards.db`).
+Python 3.8+, только стандартная библиотека (ничего устанавливать не нужно). БД - SQLite (`boards.db`).
 
 ## Состав
 | Файл | Назначение |
@@ -9,10 +9,12 @@ Python 3.8+, только стандартная библиотека. БД - SQ
 | `noc_model.py` | аналитическая модель ресурсов сети на кристалле |
 | `recommender.py` | фильтрация плат, оценка, отчёт |
 | `main.py` | консольный интерфейс |
+| `webapp.py` + `static/index.html` | веб-интерфейс (сервер на стандартной библиотеке + одностраничный сайт) |
 | `request_example_noc.json` | пример входного файла |
 
 ## Запуск
 ```
+python webapp.py              # веб-интерфейс: http://127.0.0.1:8000 (или: python main.py web)
 python main.py init-db        # создать БД
 python main.py list           # платы в БД
 python main.py interactive    # диалоговый режим
@@ -28,6 +30,9 @@ python main.py recommend --config request_example_noc.json [--json]
 python main.py add-board new_board.json   # добавить плату в БД
 ```
 Возможности для `--need` / `--want`: ethernet, ethernet1g, video, hdmi, adc, arduino, hps.
+
+Единица логики - LE (Logic Element / Logic Cell): это единственная величина, заданная для всех плат
+и сопоставимая между Intel и Xilinx (ALM и 6-LUT устроены по-разному).
 
 ## Входные параметры
 Произвольный проект: LE, память (Кбит), умножители 18x18, PLL, линии I/O, внешняя память (МБ),
@@ -54,3 +59,8 @@ python main.py add-board new_board.json   # добавить плату в БД
 * Данные, которых нет на странице лаборатории (умножители, внешняя память, число I/O на разъёмах),
   внесены по документации производителей; для MAX 10 Plus и DE0-CV см. `notes` - значения стоит
   сверить с руководствами плат.
+
+## Веб-версия
+`python webapp.py --port 8000 --host 127.0.0.1 --no-browser`. Для доступа из локальной сети укажите `--host 0.0.0.0`
+(сервер учебный, без авторизации: не выставляйте его в интернет). API: `GET /api/meta`, `GET /api/boards`,
+`POST /api/recommend`, `POST /api/boards`.

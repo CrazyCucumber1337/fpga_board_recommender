@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подбор платы ПЛИС — лаборатория САПР</title>
+<style>
+:root{
+  --bg:#f4f6fb;--surface:#fff;--surface2:#f0f3f9;--text:#18202f;--muted:#667085;--line:#e3e8f1;
+  --accent:#4f46e5;--accent2:#06b6d4;--accent-soft:#eceafd;
+  --ok:#16a34a;--warn:#f59e0b;--bad:#dc2626;--ok-soft:#e8f7ee;--bad-soft:#fdecec;--warn-soft:#fff6e0;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);--r:16px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1220;--surface:#171c2e;--surface2:#1f2540;--text:#e8ecf6;--muted:#97a1b9;--line:#2a3150;
+  --accent:#8b83ff;--accent2:#22d3ee;--accent-soft:#25254d;
+  --ok-soft:#12301f;--bad-soft:#3a1a1d;--warn-soft:#3a2f12;--shadow:0 8px 28px rgba(0,0,0,.35);}}
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,#312e81,#4f46e5 45%,#06b6d4);color:#fff;padding:26px 24px 70px}
+.wrap{max-width:1240px;margin:0 auto}
+header h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
+header p{margin:6px 0 0;opacity:.85}
+nav{display:flex;gap:6px;margin-top:18px}
+nav button{background:rgba(255,255,255,.14);border:0;color:#fff;padding:8px 16px;border-radius:999px;font:inherit;cursor:pointer;font-weight:600}
+nav button.on{background:#fff;color:#312e81}
+main{margin-top:-46px;padding:0 24px 48px}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.card+.card{margin-top:16px}
+.form{position:sticky;top:12px}
+@media(max-width:960px){.form{position:static}}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px;font-weight:700}
+h3{margin:0 0 4px;font-size:17px}
+.seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border:0;background:none;padding:8px 10px;border-radius:9px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;font-weight:600}
+.seg button.on{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.small button{padding:5px 8px;font-size:12.5px}
+.seg.small button.on.need{color:#fff;background:var(--accent)}
+.seg.small button.on.want{color:#fff;background:var(--accent2)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:14px}
+.fields .full{grid-column:1/-1}
+label{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:4px}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;outline:none;transition:.15s}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.feat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.feat:last-child{border:0}
+.feat span{font-size:14px}.feat .seg{min-width:215px}
+.btn{width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;font-size:16px;color:#fff;cursor:pointer;background:linear-gradient(120deg,var(--accent),#7c3aed);box-shadow:0 6px 18px rgba(79,70,229,.35);transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:var(--surface2);color:var(--text);box-shadow:none;margin-top:8px;font-size:14px;padding:9px}
+.btn.inline{width:auto;margin:0;padding:9px 16px;font-size:14px}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .ico{font-size:44px}
+.hero{display:grid;grid-template-columns:1fr auto;gap:18px;border:1px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,var(--accent),var(--accent2)) border-box}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:6px}
+.hero h3{font-size:30px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:14px}
+.ring{--p:0;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface2) 0)}
+.ring div{width:82px;height:82px;border-radius:50%;background:var(--surface);display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:26px}.ring small{font-size:11px;color:var(--muted)}
+.bars{margin-top:14px;display:grid;gap:9px;grid-column:1/-1}
+.bar .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.bar .top span:last-child{color:var(--muted)}
+.track{height:9px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.fill{height:100%;border-radius:99px;transition:width .5s}
+.fill.ok{background:linear-gradient(90deg,#22c55e,#16a34a)}.fill.warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}.fill.bad{background:linear-gradient(90deg,#f87171,#dc2626)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:99px;background:var(--surface2);color:var(--text)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.warn{background:var(--warn-soft);color:#b7791f}
+.notice{margin-top:10px;font-size:13.5px;padding:9px 12px;border-radius:10px;background:var(--warn-soft)}
+.notice.bad{background:var(--bad-soft)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--surface2);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--muted)}
+.row{display:grid;grid-template-columns:30px 150px 60px 1fr;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .n{color:var(--muted);font-weight:700}
+.row .nm b{display:block}.row .nm span{font-size:12px;color:var(--muted)}
+.row .sc{font-weight:800;color:var(--accent)}
+.mini{display:grid;gap:4px}
+.mini .track{height:6px}
+.cap{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.cap .fill{background:var(--surface2);background:#c7cbe0}.cap .fill.ok{background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.cap .v{text-align:right;font-weight:700}
+details summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:14px}
+.rej{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rej:last-child{border:0}.rej b{display:block}.rej ul{margin:2px 0 0 18px;padding:0;color:var(--muted);font-size:13px}
+pre{background:var(--surface2);padding:14px;border-radius:12px;overflow:auto;font-size:12.5px;line-height:1.45;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);position:sticky;top:0;background:var(--surface)}
+tbody tr:hover{background:var(--surface2);cursor:pointer}
+.tw{overflow:auto}
+dialog{border:0;border-radius:var(--r);padding:22px;max-width:760px;width:94%;background:var(--surface);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,14,30,.55);backdrop-filter:blur(3px)}
+dialog .fields{grid-template-columns:1fr 1fr}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--bad);color:#fff;padding:11px 18px;border-radius:12px;box-shadow:var(--shadow);max-width:90%;display:none;z-index:9}
+.page{display:none}.page.on{display:block}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 0 24px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Подбор отладочной платы ПЛИС</h1>
+  <p>Учебная лаборатория систем автоматизированного проектирования</p>
+  <nav><button class="on" data-page="p-main">Подбор платы</button><button data-page="p-db">База плат</button></nav>
+</div></header>
+
+<main><div class="wrap">
+<section id="p-main" class="page on">
+ <div class="grid">
+  <aside class="form">
+   <div class="card">
+    <h2>Тип проекта</h2>
+    <div class="seg" id="type-seg"><button class="on" data-v="custom">Произвольный</button><button data-v="noc">Сеть на кристалле</button></div>
+
+    <div id="f-custom" class="fields">
+      <div><label>Логические элементы, LE</label><input id="le" type="number" min="0" value="0"></div>
+      <div><label>Память, Кбит</label><input id="mem" type="number" min="0" value="0"></div>
+      <div><label>Умножители 18×18</label><input id="dsp" type="number" min="0" value="0"></div>
+      <div><label>PLL</label><input id="pll" type="number" min="0" value="0"></div>
+    </div>
+
+    <div id="f-noc" class="fields hidden">
+      <div class="full"><label>Тип сети</label><select id="topo"></select></div>
+      <div><label>Количество узлов</label><input id="nodes" type="number" min="2" value="16"></div>
+      <div><label>Виртуальных каналов</label><input id="vcs" type="number" min="1" value="1"></div>
+      <div class="full"><label>Алгоритм маршрутизации</label><select id="routing"></select>
+        <div class="hint">Для тора и кольца число каналов при необходимости увеличится автоматически.</div></div>
+      <div><label>Разрядность flit, бит</label><input id="flit" type="number" min="1" value="32"></div>
+      <div><label>Глубина буфера, flit</label><input id="depth" type="number" min="1" value="4"></div>
+      <div><label>Строк сетки (необяз.)</label><input id="rows" type="number" min="1" placeholder="авто"></div>
+      <div><label>Столбцов сетки (необяз.)</label><input id="cols" type="number" min="1" placeholder="авто"></div>
+      <div class="full"><h2 style="margin:6px 0 0">Вычислительный узел (PE)</h2></div>
+      <div><label>Логика, LE</label><input id="pe_le" type="number" min="0" value="0"></div>
+      <div><label>Память, Кбит</label><input id="pe_mem" type="number" min="0" value="0"></div>
+      <div><label>Умножители</label><input id="pe_dsp" type="number" min="0" value="0"></div>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2>Ввод-вывод и периферия (минимум)</h2>
+    <div class="fields" style="margin-top:0">
+      <div><label>Линии I/O на разъёмах</label><input id="io" type="number" min="0" value="0"></div>
+      <div><label>Внешняя память, МБ</label><input id="ram" type="number" min="0" step="any" value="0"></div>
+      <div><label>Переключатели</label><input id="sw" type="number" min="0" value="0"></div>
+      <div><label>Кнопки</label><input id="btn" type="number" min="0" value="0"></div>
+      <div><label>Светодиоды</label><input id="led" type="number" min="0" value="0"></div>
+      <div><label>7-сегментные индикаторы</label><input id="seg" type="number" min="0" value="0"></div>
+    </div>
+   </div>
+
+   <div class="card">
+    <h2>Возможности платы</h2>
+    <div id="feats"></div>
+    <div style="margin-top:12px"><label>Производитель ПЛИС</label>
+      <select id="vendor"><option value="">Любой</option><option>Intel</option><option>Xilinx</option></select></div>
+    <button class="btn" id="run">Подобрать плату</button>
+    <button class="btn ghost" id="reset">Сбросить</button>
+   </div>
+  </aside>
+
+  <section id="out">
+   <div class="card empty"><div class="ico">🔎</div><h3>Результат появится здесь</h3>
+    <p>Задайте требования проекта слева и нажмите «Подобрать плату».</p></div>
+  </section>
+ </div>
+</section>
+
+<section id="p-db" class="page">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div><h3>Платы лаборатории</h3><div class="sub">Нажмите на строку, чтобы увидеть примечания и источник данных.</div></div>
+    <button class="btn inline" id="add-board">+ Добавить плату</button>
+  </div>
+  <div class="tw"><table id="db-table"></table></div>
+  <div id="db-note" class="notice hidden" style="background:var(--surface2)"></div>
+ </div>
+</section>
+</div></main>
+<footer>Оценка ресурсов сети на кристалле приблизительна (±30 %) — проверяйте синтезом.</footer>
+
+<dialog id="dlg"><h3>Добавить плату</h3><form method="dialog" id="dlg-form"><div class="fields" id="dlg-fields"></div>
+ <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+  <button class="btn ghost inline" value="cancel" type="button" id="dlg-cancel">Отмена</button>
+  <button class="btn inline" type="submit">Сохранить</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:1});
+let META=null, mode='custom', feat={};
+const RES=[['logic_elements','Логика','LE'],['memory_kbit','Память','Кбит'],['mult18','Умножители 18×18','шт.']];
+const REQ_TITLES={logic_elements:'Логика, LE',memory_kbit:'Память, Кбит',mult18:'Умножители',plls:'PLL',user_io:'Линии I/O',ext_ram_mb:'Внешняя память, МБ'};
+
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',5000)}
+const num=(id,f=false)=>{const v=$(id).value.trim().replace(',','.');if(v==='')return 0;const x=Number(v);if(isNaN(x)||x<0)throw new Error('Неверное значение в поле: '+($(id).closest('div').querySelector('label')?.textContent||id));return f?x:Math.round(x)};
+
+async function init(){
+  META=await (await fetch('/api/meta')).json();
+  $('#topo').innerHTML=META.topologies.map(t=>`<option value="${t.key}">${esc(t.name)}</option>`).join('');
+  onTopo();
+  $('#feats').innerHTML=META.features.map(f=>`<div class="feat" data-k="${f.key}"><span>${esc(f.label)}</span>
+    <div class="seg small"><button class="on" data-v="">Не нужно</button><button data-v="want" class="">Желательно</button><button data-v="need">Обязательно</button></div></div>`).join('');
+  $$('#feats .feat').forEach(row=>row.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    row.querySelectorAll('button').forEach(x=>x.className='');b.className='on '+b.dataset.v;feat[row.dataset.k]=b.dataset.v}));
+  renderDB();
+}
+function onTopo(){const t=META.topologies.find(x=>x.key===$('#topo').value);
+  $('#routing').innerHTML=t.routing.map(r=>`<option value="${r.key}">${esc(r.name)}</option>`).join('')}
+$('#topo').onchange=onTopo;
+
+$$('#type-seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.v;
+  $$('#type-seg button').forEach(x=>x.classList.toggle('on',x===b));
+  $('#f-custom').classList.toggle('hidden',mode!=='custom');$('#f-noc').classList.toggle('hidden',mode!=='noc')});
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.page))});
+
+function collect(){
+  const io=num('#io');
+  const req={project_type:mode,user_io:io,ext_ram_mb:num('#ram',true),switches:num('#sw'),buttons:num('#btn'),
+    leds:num('#led'),seg7:num('#seg'),vendor:$('#vendor').value||null,
+    need:Object.keys(feat).filter(k=>feat[k]==='need'),want:Object.keys(feat).filter(k=>feat[k]==='want')};
+  if(mode==='custom'){req.logic_elements=num('#le');req.memory_kbit=num('#mem',true);req.mult18=num('#dsp');req.plls=num('#pll')}
+  else{const o=id=>$(id).value.trim()===''?null:num(id);
+    req.noc={topology:$('#topo').value,nodes:num('#nodes'),routing:$('#routing').value,flit_width:num('#flit'),
+      buffer_depth:num('#depth'),vcs:num('#vcs'),rows:o('#rows'),cols:o('#cols'),pe_le:num('#pe_le'),
+      pe_mem_kbit:num('#pe_mem',true),pe_mult18:num('#pe_dsp'),io_required:Math.max(io,4)}}
+  return req}
+
+$('#run').onclick=async()=>{
+  try{const r=await fetch('/api/recommend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(collect())});
+    const d=await r.json();if(!r.ok)throw new Error(d.error);render(d)}catch(e){toast(e.message)}};
+$('#reset').onclick=()=>{$$('input').forEach(i=>{if(!i.closest('dialog'))i.value=i.defaultValue});
+  $$('#feats .feat').forEach(r=>r.querySelector('button').click());$('#vendor').value='';
+  $('#out').innerHTML='<div class="card empty"><div class="ico">🔎</div><h3>Результат появится здесь</h3><p>Задайте требования и нажмите «Подобрать плату».</p></div>'};
+
+const cls=(u,lim)=>{const p=u/lim;return p>1?'bad':p>.7?'warn':'ok'};
+function bars(util,board){return RES.map(([k,t,unit])=>{const u=util[k],lim=META.limits[k];
+  return `<div class="bar"><div class="top"><span>${t}</span><span>${(u*100).toFixed(0)}% из ${fmt(board[k])} ${unit} (допустимо ≤ ${(lim*100).toFixed(0)}%)</span></div>
+  <div class="track"><div class="fill ${cls(u,lim)}" style="width:${Math.min(u*100,100)}%"></div></div></div>`}).join('')}
+const featName=k=>META.features.find(f=>f.key===k)?.label||k;
+
+function render(d){
+  const rk=d.ranking,req=d.request,need=d.requirements,noc=d.noc;let h='';
+  if(noc){const i=noc.info,b=noc.breakdown;
+    h+=`<div class="card"><h2>Сеть на кристалле</h2><div class="sub" style="margin-bottom:10px">${esc(i.topology)} · ${esc(i.description)} · ${esc(i.routing)}</div>
+    <div class="stats"><div class="stat"><b>${i.nodes}</b><span>узлов</span></div><div class="stat"><b>${i.routers}</b><span>маршрутизаторов</span></div>
+    <div class="stat"><b>${i.links}</b><span>линков</span></div><div class="stat"><b>${i.vcs}</b><span>вирт. каналов</span></div>
+    <div class="stat"><b>${fmt(need.logic_elements)}</b><span>LE всего</span></div><div class="stat"><b>${fmt(b.routers_le)}</b><span>LE маршрутизаторы</span></div></div>
+    ${noc.warnings.map(w=>`<div class="notice">⚠ ${esc(w)}</div>`).join('')}</div>`}
+  else{h+=`<div class="card"><h2>Требования проекта</h2><div class="tags" style="margin:0">`+Object.keys(REQ_TITLES).filter(k=>need[k]).map(k=>`<span class="tag">${REQ_TITLES[k]}: <b>${fmt(need[k])}</b></span>`).join('')+`</div></div>`}
+
+  if(rk.length){const b=rk[0],bd=b.data;
+    h+=`<div class="card hero"><div><span class="badge">★ Рекомендуем</span><h3>${esc(b.board)}</h3>
+      <div class="sub">ПЛИС ${esc(bd.fpga_device)} · ${esc(bd.family)} · ${esc(bd.toolchain)}</div>
+      <div class="tags">${req.need.map(k=>`<span class="tag ok">✓ ${esc(featName(k))}</span>`).join('')}
+      ${b.wants_met.map(k=>`<span class="tag ok">✓ ${esc(featName(k))}</span>`).join('')}
+      ${b.wants_missed.map(k=>`<span class="tag bad">✗ ${esc(featName(k))}</span>`).join('')}
+      <span class="tag">${fmt(bd.user_io)} I/O</span><span class="tag">RAM ${fmt(bd.ext_ram_mb)} МБ</span></div>
+      ${b.pressure>0.9?'<div class="notice">⚠ Загрузка близка к предельной — возможны проблемы с трассировкой и частотой.</div>':''}
+      ${bd.notes?`<div class="sub" style="margin-top:10px">${esc(bd.notes)}</div>`:''}</div>
+      <div class="ring" style="--p:${b.score}"><div><span><b>${b.score}</b><br><small>из 100</small></span></div></div>
+      <div class="bars">${bars(b.util,bd)}</div></div>`;
+    if(rk.length>1){h+=`<div class="card"><h2>Другие подходящие платы</h2>`+rk.slice(1).map((r,i)=>`<div class="row"><span class="n">${i+2}</span>
+      <div class="nm"><b>${esc(r.board)}</b><span>${esc(r.data.family)}</span></div><span class="sc">${r.score}</span>
+      <div class="mini">${RES.map(([k])=>`<div class="track"><div class="fill ${cls(r.util[k],META.limits[k])}" style="width:${Math.min(r.util[k]*100,100)}%"></div></div>`).join('')}</div></div>`).join('')+
+      `<div class="hint" style="margin-top:6px">Полосы: логика, память, умножители.</div></div>`}
+  }else{
+    const near=[...d.rejected].sort((a,b)=>a.reasons.length-b.reasons.length).slice(0,3);
+    h+=`<div class="card"><h3>✗ Ни одна плата лаборатории не подходит</h3><div class="notice bad">Ближе всего:</div>`+
+      near.map(r=>`<div class="rej"><b>${esc(r.board)}</b><ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+
+      (noc?'<div class="hint" style="margin-top:8px">Уменьшите число узлов, разрядность flit или глубину буфера, выберите более простую маршрутизацию либо разбейте сеть на несколько плат.</div>':'')+`</div>`}
+
+  if(d.capacity){const max=Math.max(1,...Object.values(d.capacity)),want=req.noc.nodes,best=rk[0]?.board;
+    h+=`<div class="card"><h2>Сколько узлов такой сети помещается на плату</h2>`+
+      Object.entries(d.capacity).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<div class="cap"><span>${esc(n)}${n===best?' ★':''}</span>
+      <div class="track"><div class="fill ${v>=want?'ok':''}" style="width:${v/max*100}%"></div></div><span class="v">${v}</span></div>`).join('')+
+      `<div class="hint">Цветом выделены платы, где помещается заданные ${want} узл.</div></div>`}
+
+  if(d.rejected.length&&rk.length)h+=`<div class="card"><details><summary>Не подошли (${d.rejected.length})</summary>`+d.rejected.map(r=>
+    `<div class="rej"><b>${esc(r.board)}</b><ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')+`</details></div>`;
+  h+=`<div class="card"><details><summary>Текстовый отчёт</summary><pre>${esc(d.report)}</pre>
+    <button class="btn ghost inline" style="margin-top:8px" id="copy">Копировать</button></details></div>`;
+  $('#out').innerHTML=h;
+  const c=$('#copy');if(c)c.onclick=()=>navigator.clipboard.writeText(d.report).then(()=>toast.call(0,'Скопировано')||($('#toast').style.background='var(--ok)'));
+  $('#toast').style.background='';
+  if(window.innerWidth<960)$('#out').scrollIntoView({behavior:'smooth'})}
+
+// ---- база плат
+const DBC=[['name','Плата'],['fpga_device','ПЛИС'],['family','Семейство'],['logic_elements','LE'],['memory_kbit','Память, Кбит'],['mult18','DSP'],['plls','PLL'],['user_io','I/O'],['ext_ram_mb','RAM, МБ'],['has_hps','ARM'],['ethernet','Ethernet'],['video','Видео'],['adc','АЦП'],['arduino','Arduino'],['switches','Перекл.'],['buttons','Кнопки'],['leds','LED'],['seg7','7seg']];
+function renderDB(){
+  $('#db-table').innerHTML='<thead><tr>'+DBC.map(c=>`<th>${c[1]}</th>`).join('')+'</tr></thead><tbody>'+
+   META.boards.map((b,i)=>`<tr data-i="${i}">`+DBC.map(([k])=>{let v=b[k];if(['has_hps','adc','arduino'].includes(k))v=v?'да':'—';else if(typeof v==='number')v=fmt(v);return `<td>${esc(v)}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+  $$('#db-table tbody tr').forEach(tr=>tr.onclick=()=>{const b=META.boards[tr.dataset.i],n=$('#db-note');n.classList.remove('hidden');
+    n.innerHTML=`<b>${esc(b.name)}</b>: ${esc(b.notes||'—')}<br><span class="sub">Источник данных: ${esc(b.data_source)}</span>`})}
+$('#add-board').onclick=()=>{
+  const defs={data_source:'добавлено пользователем',toolchain:'Quartus Prime'};
+  $('#dlg-fields').innerHTML=META.columns.map(c=>{const num=/INTEGER|REAL/.test(c.type);
+    const inp=c.choices?`<select data-n="${c.name}">${c.choices.map(x=>`<option>${x}</option>`).join('')}</select>`:
+      `<input data-n="${c.name}" data-t="${num?(/REAL/.test(c.type)?'f':'i'):'s'}" ${num?'type="number" step="any" value="0"':`value="${esc(defs[c.name]||'')}"`}>`;
+    return `<div><label>${esc(c.desc)}</label>${inp}</div>`}).join('');
+  $('#dlg').showModal()};
+$('#dlg-cancel').onclick=()=>$('#dlg').close();
+$('#dlg-form').onsubmit=async e=>{e.preventDefault();const data={};
+  $$('#dlg-fields [data-n]').forEach(el=>{const t=el.dataset.t;data[el.dataset.n]=t==='i'?parseInt(el.value||0):t==='f'?parseFloat(el.value||0):el.value.trim()});
+  try{const r=await fetch('/api/boards',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const d=await r.json();if(!r.ok)throw new Error(d.error);META.boards=d.boards;renderDB();$('#dlg').close()}catch(err){toast(err.message)}};
+init();
+</script>
+</body>
+</html>

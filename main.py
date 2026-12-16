@@ -8,6 +8,7 @@
   python main.py recommend --type noc --topology mesh --nodes 16 --routing xy
   python main.py recommend --config request.json [--json]
   python main.py interactive
+  python main.py web
   python main.py add-board board.json
 """
 import argparse
@@ -132,6 +133,7 @@ def build_parser():
         f=lambda a: (boards_db.init_db(), print("База создана:", boards_db.DB_PATH)))
     sub.add_parser("list", help="список плат в базе").set_defaults(f=cmd_list)
     sub.add_parser("interactive", help="диалоговый режим").set_defaults(f=cmd_interactive)
+    sub.add_parser("web", help="веб-интерфейс (http://127.0.0.1:8000)").set_defaults(f=lambda a: __import__("webapp").main())
     ab = sub.add_parser("add-board", help="добавить плату из JSON")
     ab.add_argument("file")
     ab.set_defaults(f=cmd_add)
