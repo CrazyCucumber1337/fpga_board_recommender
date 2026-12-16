@@ -157,9 +157,9 @@ def recommend(req, db_path=boards_db.DB_PATH):
 def format_report(res):
     out = []
     req, need, noc = res["request"], res["requirements"], res["noc"]
-    out.append("=" * 78)
+    out.append("☺︎ " * 19)
     out.append("РЕКОМЕНДАЦИЯ ОТЛАДОЧНОЙ ПЛАТЫ ПЛИС")
-    out.append("=" * 78)
+    out.append("☺︎ " * 19)
     if noc:
         i = noc["info"]
         out.append("Тип проекта: сеть на кристалле")
